@@ -32,6 +32,10 @@ Edit `config.lua` for the server name, logo and default settings.
 | `GetAccentColour()` | The player's HUD colour |
 | `IsVisible()` | Whether the HUD is showing |
 
+## Inspiration
+
+Inspired by [Nex HUD](https://nexeum-studios.tebex.io/package/6591574) by Nexeum Studios. cold-hud is written from scratch and contains no code from it.
+
 ## License
 MIT
 
