@@ -1,0 +1,87 @@
+:root {
+    --accent: #5ac8fa;
+    --bg: rgba(12, 16, 22, 0.72);
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #f2f5f8;
+    --muted: rgba(242, 245, 248, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+body { font-family: 'Inter', 'Segoe UI', sans-serif; color: var(--text); user-select: none; }
+
+#hud { transition: opacity .35s ease; }
+#hud.hidden { opacity: 0; }
+.hidden { display: none !important; }
+.sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+.card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+/* Server card */
+#server { position: absolute; top: 18px; right: 18px; width: 270px; padding: 12px; }
+.server-top { display: flex; align-items: center; gap: 10px; }
+#logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 2px solid var(--accent); }
+.server-text { flex: 1; min-width: 0; }
+#serverName { font-weight: 800; font-size: 15px; letter-spacing: .3px; }
+.pid { font-size: 11px; color: var(--muted); background: rgba(255,255,255,.05); padding: 5px 8px; border-radius: 8px; }
+.pid b { color: var(--accent); font-size: 13px; }
+.profile { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+#avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.08); }
+#discordName { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.chip { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+        padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--muted); }
+.chip.accent { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--accent); }
+
+/* Location: sits above the minimap */
+#location { position: absolute; left: 1.6vw; bottom: 25.5vh; display: flex; align-items: center; gap: 10px;
+            text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.compass { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+           background: var(--bg); border: 1px solid var(--line); color: var(--accent); font-weight: 800; font-size: 14px; }
+#street { font-weight: 700; font-size: 14px; }
+
+/* Status: right of the minimap */
+#status { position: absolute; left: 17.2vw; bottom: 3.2vh; display: flex; flex-direction: column; gap: 6px; }
+.stat { position: relative; width: 34px; height: 34px; border-radius: 10px; background: var(--bg);
+        border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
+.stat i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--v, 100%);
+          background: color-mix(in srgb, var(--c) 30%, transparent); transition: height .3s ease; }
+.stat svg { position: relative; z-index: 1; width: 16px; height: 16px; fill: var(--c); }
+.stat.low { animation: pulse 1s infinite; }
+@keyframes pulse { 50% { border-color: var(--c); } }
+.voice { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 10px;
+         background: var(--bg); border: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--muted); }
+.voice svg { width: 15px; height: 15px; fill: var(--muted); }
+.voice.talking { border-color: var(--accent); color: var(--text); }
+.voice.talking svg { fill: var(--accent); }
+
+/* Speedometer */
+#speedo { position: absolute; right: 2.2vw; bottom: 3vh; width: 210px; height: 200px; }
+.gauge { position: absolute; inset: 0; width: 200px; height: 200px; }
+.gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.gauge .track { stroke: rgba(255,255,255,.1); }
+.gauge .rpm { stroke: var(--accent); stroke-dasharray: 440; stroke-dashoffset: 440; transition: stroke-dashoffset .08s linear;
+              filter: drop-shadow(0 0 6px var(--accent)); }
+.gauge .rpm.redline { stroke: #ff4d6d; filter: drop-shadow(0 0 6px #ff4d6d); }
+.speed { position: absolute; top: 58px; width: 200px; text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#speed { font-size: 52px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.unit { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 2px; margin-top: 2px; }
+.gear { position: absolute; top: 140px; left: 84px; width: 32px; height: 26px; border-radius: 8px; background: var(--bg);
+        border: 1px solid var(--line); display: grid; place-items: center; font-weight: 800; color: var(--accent); }
+.vbars { position: absolute; bottom: 0; left: 18px; right: 28px; display: flex; gap: 10px; }
+.vbar { flex: 1; }
+.vbar span { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
+.vbar div { height: 5px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 3px; }
+.vbar i { display: block; height: 100%; width: 100%; background: var(--accent); transition: width .5s ease; }
+.vbar i.low { background: #ff4d6d; }
+.icons { position: absolute; top: 4px; right: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.ico { font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 2px 6px; border-radius: 5px;
+       background: var(--bg); color: rgba(255,255,255,.25); }
+.ico.on { color: var(--accent); }
+.ico.high { color: #4dabff; }
