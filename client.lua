@@ -272,6 +272,10 @@ AddEventHandler('playerSpawned', function() start() end)
 
 CreateThread(function()
     local minimap = RequestScaleformMovie('minimap')
+    while not HasScaleformMovieLoaded(minimap) do Wait(0) end
+    SetRadarBigmapEnabled(true, false)
+    Wait(0)
+    SetRadarBigmapEnabled(false, false)
     local lastAnchor = 0
     local lastWorld = 0
     while true do
