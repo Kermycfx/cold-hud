@@ -17,6 +17,7 @@ Config.Defaults = {
     serverDetails = true,            -- ID / Discord / time bar above the minimap
     areaNotifications = 'all',       -- 'hidden', 'priorities' or 'all'
     showSpeedo = true,
+    showCompass = true,          -- compass, street and postal at the top of the screen
 }
 Config.LockAccent = false                -- true = everyone uses the default accent
 Config.AccentColours = { '#d9534f', '#c0392b', '#c87533', '#e8913f', '#e0b422', '#8fd12a', '#22c55e', '#1fcf9a', '#7fa6d6', '#2e86de', '#6d28d9', '#a21caf', '#d61fd6', '#db2777' }

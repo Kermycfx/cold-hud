@@ -1,3 +1,4 @@
+statusDirty = false
 local Config = HudConfig or Config
 local PREFIX = HudPrefix or ''
 local KVP = HudKvp or 'cold-hud:settings'
@@ -49,6 +50,8 @@ exportFn('GetAccentColour', function() return settings.accent end)
 exportFn('IsVisible', function() return nuiVisible == true end)
 
 RegisterNetEvent('coldcore-hud:UpdateTagClient', function(tag) if isActive() then send('tags', { head = tag }) end end)
+RegisterNetEvent('coldcore-hud:UpdateGangTagClient', function(tag) if isActive() then send('tags', { gang = tag }) end end)
+RegisterNetEvent('coldcore-hud:UpdateDeptCallsignClient', function(job, callsign) if isActive() then setJob(job, callsign) end end)
 
 local function frameworkJob()
     if GetResourceState('qb-core') == 'started' then
@@ -280,7 +283,8 @@ CreateThread(function()
             local pid = cache.playerId
             local maxHealth = GetEntityMaxHealth(ped) - 100
             local coords = GetEntityCoords(ped)
-            local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
+            local streetHash, crossHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
+            local cross = crossHash ~= 0 and GetStreetNameFromHashKey(crossHash) or nil
             local proximity = LocalPlayer.state.proximity
             local mapHidden = settings.mapVisibility == 'vehicle' and not cache.vehicle
 
@@ -293,6 +297,8 @@ CreateThread(function()
                 postal = postal(),
                 zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z)),
                 heading = direction(GetEntityHeading(ped)),
+                deg = (360.0 - GetGameplayCamRot(2).z) % 360,
+                cross = cross ~= '' and cross or nil,
                 time = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
                 mapHidden = mapHidden,
             })
@@ -328,8 +334,14 @@ CreateThread(function()
                 EndScaleformMovieMethod()
             end
         end
-        Wait(show and 250 or 500)
+        local t = GetGameTimer() + (show and 250 or 500)
+        while GetGameTimer() < t and not statusDirty do Wait(show and 50 or 250) end
+        statusDirty = false
     end
+end)
+
+AddEventHandler('gameEventTriggered', function(name)
+    if name == 'CEventNetworkEntityDamage' then statusDirty = true end
 end)
 
 CreateThread(function()
