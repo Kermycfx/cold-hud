@@ -23,6 +23,15 @@ Start it after your framework (and after coldcore / cold-api if you use them). I
 
 Edit `config.lua` for the server name, logo and default settings.
 
+## Commands
+
+| Command | What |
+|---|---|
+| `/hud` | Show or hide the HUD |
+| `/hudsettings` | Change colour, MPH/KMH and which parts show (saved per player) |
+
+Both names can be changed in `config.lua`.
+
 ## Exports (client)
 | Export | What it does |
 | --- | --- |
