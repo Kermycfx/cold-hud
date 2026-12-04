@@ -2,6 +2,8 @@ local Config = HudConfig or Config
 local PREFIX = HudPrefix or ''
 local KVP = HudKvp or 'cold-hud:settings'
 local CALLBACK = HudCallback or 'cold-hud:profile'
+local EVENT = HudEvent or 'cold-hud'
+local STATE = HudStateKey or 'coldHud'
 local isActive = HudActive or function() return true end
 local exportFn = HudExport or function(name, fn) exports(name, fn) end
 
@@ -10,6 +12,9 @@ local hiddenBy = {}
 local nuiVisible = nil
 local spawned = false
 local lastJob = nil
+local focused = false
+local votesHidden = false
+local lastRegion = nil
 
 local function send(action, data) SendNUIMessage({ action = PREFIX .. action, data = data }) end
 
@@ -20,11 +25,11 @@ local function loadSettings()
     if ok and type(data) == 'table' then
         for k, v in pairs(data) do if Config.Defaults[k] ~= nil then settings[k] = v end end
     end
+    if Config.LockAccent then settings.accent = Config.Defaults.accent end
 end
 
-local function saveSettings()
-    SetResourceKvp(KVP, json.encode(settings))
-    send('settings', settings)
+local function pushSettings()
+    send('settings', { settings = settings, colours = Config.LockAccent and {} or Config.AccentColours })
 end
 
 local function shouldShow()
@@ -78,17 +83,65 @@ local function refreshProfile()
     if profile then
         profile.serverName = Config.ServerName
         profile.logo = Config.Logo
+        profile.discord = Config.Discord
         send('profile', profile)
     end
 end
 
-local function start()
-    if spawned then return end
-    spawned = true
-    refreshProfile()
-    refreshFrameworkJob()
-    if lastJob then send('job', lastJob) end
+local function minimapAnchor()
+    local safe = GetSafeZoneSize()
+    local ratio = GetAspectRatio(false)
+    local rx, ry = GetActiveScreenResolution()
+    local xs, ys = 1.0 / rx, 1.0 / ry
+    local width = xs * (rx / (4 * ratio))
+    local height = ys * (ry / 5.674)
+    local pad = math.abs(safe - 1.0) * 10 / 20
+    local left = xs * (rx * pad)
+    local bottom = 1.0 - ys * (ry * pad)
+    if ratio > 2.0 then
+        left = left + width * 0.845
+        width = width * 0.76
+    elseif ratio > 1.8 then
+        left = left + width * 0.2225
+        width = width * 0.995
+    end
+    return { left = left, bottom = bottom, width = width, height = height }
 end
+
+local function setFocus(state)
+    focused = state
+    SetNuiFocus(state, state)
+end
+
+local function open(name)
+    if not isActive() then return end
+    send('open', name)
+    setFocus(true)
+end
+
+RegisterNUICallback(PREFIX .. 'close', function(_, cb) setFocus(false); cb(true) end)
+
+RegisterNUICallback(PREFIX .. 'saveSettings', function(data, cb)
+    if type(data) == 'table' then
+        for k in pairs(Config.Defaults) do
+            if data[k] ~= nil then settings[k] = data[k] end
+        end
+        if Config.LockAccent then settings.accent = Config.Defaults.accent end
+        SetResourceKvp(KVP, json.encode(settings))
+        pushSettings()
+    end
+    cb(true)
+end)
+
+RegisterNUICallback(PREFIX .. 'castVote', function(data, cb)
+    TriggerServerEvent(EVENT .. ':castVote', tonumber(data.option))
+    cb(true)
+end)
+
+RegisterNUICallback(PREFIX .. 'admin', function(data, cb)
+    TriggerServerEvent(EVENT .. ':admin', data)
+    cb(true)
+end)
 
 local commandsReady = false
 local function registerCommands()
@@ -97,32 +150,31 @@ local function registerCommands()
     RegisterCommand(Config.ToggleCommand, function()
         if isActive() then hiddenBy.manual = not hiddenBy.manual or nil end
     end, false)
-
-    RegisterCommand(Config.SettingsCommand, function()
+    RegisterCommand(Config.SettingsCommand, function() open('settings') end, false)
+    RegisterCommand(Config.AdminCommand, function()
         if not isActive() then return end
-        local input = lib.inputDialog('HUD Settings', {
-            { type = 'color', label = 'Colour', default = settings.accent, format = 'hex' },
-            { type = 'select', label = 'Speed unit', default = settings.speedUnit,
-              options = { { value = 'mph', label = 'MPH' }, { value = 'kmh', label = 'KM/H' } } },
-            { type = 'checkbox', label = 'Server card', checked = settings.showServerCard },
-            { type = 'checkbox', label = 'Health, armour & voice', checked = settings.showStatus },
-            { type = 'checkbox', label = 'Street & compass', checked = settings.showLocation },
-            { type = 'checkbox', label = 'Speedometer', checked = settings.showSpeedo },
-            { type = 'checkbox', label = 'Minimap on foot', checked = settings.minimapOnFoot },
-        })
-        if not input then return end
-        settings.accent = input[1] or settings.accent
-        settings.speedUnit = input[2] or settings.speedUnit
-        settings.showServerCard = input[3] == true
-        settings.showStatus = input[4] == true
-        settings.showLocation = input[5] == true
-        settings.showSpeedo = input[6] == true
-        settings.minimapOnFoot = input[7] == true
-        saveSettings()
+        if lib.callback.await(EVENT .. ':isAdmin', false) then open('admin')
+        else lib.notify({ description = 'You can\'t use this', type = 'error' }) end
     end, false)
-
+    RegisterCommand(Config.VoteCommand, function() open('vote') end, false)
+    RegisterCommand(Config.ToggleVotesCommand, function()
+        votesHidden = not votesHidden
+        send('votesHidden', votesHidden)
+    end, false)
     TriggerEvent('chat:addSuggestion', '/' .. Config.ToggleCommand, 'Show or hide the HUD')
-    TriggerEvent('chat:addSuggestion', '/' .. Config.SettingsCommand, 'Change HUD colour, units and layout')
+    TriggerEvent('chat:addSuggestion', '/' .. Config.SettingsCommand, 'HUD settings')
+    TriggerEvent('chat:addSuggestion', '/' .. Config.AdminCommand, 'Peacetime, priorities and area of play')
+    TriggerEvent('chat:addSuggestion', '/' .. Config.VoteCommand, 'Vote on the area of play')
+    TriggerEvent('chat:addSuggestion', '/' .. Config.ToggleVotesCommand, 'Show or hide live vote results')
+end
+
+local function start()
+    if spawned then return end
+    spawned = true
+    refreshProfile()
+    refreshFrameworkJob()
+    if lastJob then send('job', lastJob) end
+    send('anchor', minimapAnchor())
 end
 
 local DIRECTIONS = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
@@ -132,24 +184,95 @@ end
 
 local function pct(value, max) return math.max(0, math.min(100, math.floor(value / max * 100 + 0.5))) end
 
+local function regionAt(coords)
+    local zone = GetNameOfZone(coords.x, coords.y, coords.z)
+    if zone == 'ARMYB' and Config.ExtraPriorities then return 'Fort Zancudo' end
+    return coords.y > (Config.CountyLine or 1000.0) and Config.Regions[1] or Config.Regions[2]
+end
+
+local function postal()
+    for _, res in ipairs({ 'nearest-postal', 'npostal', 'postals' }) do
+        if GetResourceState(res) == 'started' then
+            local ok, code = pcall(function() return exports[res]:getPostal() end)
+            if ok and code then return type(code) == 'table' and (code.code or code[1]) or code end
+        end
+    end
+end
+
+local function minutesText(ends, now)
+    local left = math.max(0, math.ceil(((ends or 0) - now) / 60))
+    return left .. (left == 1 and ' Minute' or ' Minutes')
+end
+
+local function priorityText(p, now)
+    if not p or p.status == 'available' then return 'N/A' end
+    if p.status == 'active' then return 'In Progress' end
+    if p.status == 'cooldown' then return 'On Cooldown: ' .. (p.ends and minutesText(p.ends, now) or '') end
+    if p.status == 'hold' then return 'On Hold' .. (p.ends and (': ' .. minutesText(p.ends, now)) or '') end
+    return 'N/A'
+end
+
+local function worldData()
+    local s = GlobalState[STATE]
+    if type(s) ~= 'table' then return nil end
+    local now = GetCloudTimeAsInt()
+    local zones = {}
+    for _, name in ipairs(s.zones or {}) do
+        zones[#zones + 1] = { name = name, text = priorityText((s.priorities or {})[name], now) }
+    end
+    local pt, ptList = {}, {}
+    for _, region in ipairs(s.regions or {}) do
+        local p = (s.peacetime or {})[region]
+        if p then
+            local txt = (p.ends and p.ends > 0) and (minutesText(p.ends, now) .. ' left') or 'Enabled'
+            ptList[region] = txt
+            pt[#pt + 1] = region
+        end
+    end
+    local vote
+    if s.vote then
+        vote = { left = s.vote.ends - now, options = {}, mine = s.vote.voters and s.vote.voters[tostring(GetPlayerServerId(PlayerId()))] }
+        for i, label in ipairs(s.vote.options) do vote.options[i] = { label = label, votes = s.vote.counts[i] or 0 } end
+    end
+    return {
+        aop = s.aop,
+        aopFor = minutesText(now + (now - (s.aopSince or now)), now),
+        peacetime = #pt == 0 and 'Disabled' or (#pt == #(s.regions or {}) and 'Enabled' or table.concat(pt, ', ')),
+        peacetimeList = ptList,
+        regionList = s.regions,
+        priorities = zones,
+        vote = vote,
+    }
+end
+
+local function inPeacetime(region)
+    local s = GlobalState[STATE]
+    local p = type(s) == 'table' and s.peacetime and s.peacetime[region]
+    return p ~= nil and p ~= false
+end
+
 CreateThread(function()
     loadSettings()
     while GetIsLoadingScreenActive() or not NetworkIsPlayerActive(PlayerId()) do Wait(500) end
     Wait(1500)
     if isActive() then registerCommands() end
-    send('settings', settings)
+    pushSettings()
     start()
 end)
 
 AddEventHandler('playerSpawned', function() start() end)
 
 CreateThread(function()
+    local minimap = RequestScaleformMovie('minimap')
+    local lastAnchor = 0
+    local lastWorld = 0
     while true do
         local show = shouldShow()
         if show ~= nuiVisible then
             nuiVisible = show
             send('visible', show)
-            if show then registerCommands() end
+            if show then registerCommands(); pushSettings() end
+            if not show and focused then setFocus(false) end
         end
 
         if show then
@@ -157,26 +280,53 @@ CreateThread(function()
             local pid = cache.playerId
             local maxHealth = GetEntityMaxHealth(ped) - 100
             local coords = GetEntityCoords(ped)
-            local streetHash, crossHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
+            local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
             local proximity = LocalPlayer.state.proximity
-            local underwater = IsPedSwimmingUnderWater(ped)
+            local mapHidden = settings.mapVisibility == 'vehicle' and not cache.vehicle
 
             send('status', {
                 health = IsPedFatallyInjured(ped) and 0 or pct(GetEntityHealth(ped) - 100, maxHealth > 0 and maxHealth or 100),
                 armour = GetPedArmour(ped),
-                stamina = pct(GetPlayerSprintStaminaRemaining(pid), 100),
-                oxygen = underwater and pct(GetPlayerUnderwaterTimeRemaining(pid), 10) or nil,
                 talking = NetworkIsPlayerTalking(pid),
                 voice = proximity and (Config.VoiceModes[proximity.index] or proximity.mode) or nil,
                 street = GetStreetNameFromHashKey(streetHash),
-                cross = crossHash ~= 0 and GetStreetNameFromHashKey(crossHash) or nil,
+                postal = postal(),
                 zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z)),
                 heading = direction(GetEntityHeading(ped)),
                 time = ('%02d:%02d'):format(GetClockHours(), GetClockMinutes()),
-                players = GlobalState.coldPlayers or #GetActivePlayers(),
+                mapHidden = mapHidden,
             })
+            DisplayRadar(not mapHidden)
 
-            DisplayRadar(cache.vehicle ~= false or settings.minimapOnFoot)
+            local now = GetGameTimer()
+            if now - lastWorld > 1000 then
+                lastWorld = now
+                local w = worldData()
+                if w then send('world', w) end
+                local region = regionAt(coords)
+                if region ~= lastRegion then
+                    if lastRegion ~= nil then
+                        local s = GlobalState[STATE]
+                        local p = type(s) == 'table' and s.priorities and s.priorities[region]
+                        local status, time
+                        if p and p.status ~= 'available' then
+                            local txt = priorityText(p, GetCloudTimeAsInt())
+                            status, time = txt:match('^([^:]+):?%s*(.*)$')
+                        end
+                        send('area', { region = region, status = status, time = time })
+                    end
+                    lastRegion = region
+                end
+            end
+            if now - lastAnchor > 5000 then
+                lastAnchor = now
+                send('anchor', minimapAnchor())
+            end
+            if HasScaleformMovieLoaded(minimap) then
+                BeginScaleformMovieMethod(minimap, 'SETUP_HEALTH_ARMOUR')
+                ScaleformMovieMethodAddParamInt(3)
+                EndScaleformMovieMethod()
+            end
         end
         Wait(show and 250 or 500)
     end
@@ -200,7 +350,7 @@ CreateThread(function()
                 lights = highbeams == 1 and 'high' or lights == 1 and 'on' or 'off',
                 locked = GetVehicleDoorLockStatus(veh) >= 2,
             })
-            Wait(60)
+            Wait(80)
         else
             if wasInVehicle then send('vehicle', false) wasInVehicle = false end
             Wait(300)
@@ -215,6 +365,12 @@ CreateThread(function()
             HideHudComponentThisFrame(7)
             HideHudComponentThisFrame(8)
             HideHudComponentThisFrame(9)
+            if Config.PeacetimeBlocksShooting and lastRegion and inPeacetime(lastRegion) and not LocalPlayer.state.peacetimeExempt then
+                DisablePlayerFiring(cache.playerId, true)
+                DisableControlAction(0, 140, true)
+                DisableControlAction(0, 141, true)
+                DisableControlAction(0, 142, true)
+            end
             Wait(0)
         else
             Wait(250)

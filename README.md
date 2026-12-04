@@ -4,15 +4,15 @@ A clean player and vehicle HUD that works on any server: standalone, **coldcore*
 
 > Using coldcore? It already has this HUD built in (`modules/hud`). You don't need this resource. If you run both, coldcore's copy switches itself off.
 
-- Server card: server name, logo, your ID, players online, in-game time
-- Discord name, avatar and staff level (from cold-api or coldcore)
-- Job: coldcore department and callsign, QBCore job and grade, or ESX job and grade, picked up automatically
-- Head and gang tags from coldcore
-- Health, armour, stamina and oxygen, with a low-value warning
-- Voice indicator (pma-voice range + talking)
-- Street, area and compass above the minimap
-- Speedometer with RPM arc, gear, fuel, engine health, lights and lock status
-- `/hud` to hide it, `/hudsettings` to change colour, MPH/KMH and which parts show (saved per player)
+- Server bar above the minimap: logo, your ID, Discord invite and time
+- Status bar under the minimap: microphone (lights up when talking), health and armour
+- Compass, street (with postal from nearest-postal) and area next to the minimap
+- Details: username and headtags, area of play, peacetime, priority zones (Blaine County, Los Santos, optional Fort Zancudo and Banks) and job / callsign
+- Area notifications when you cross into another region, with its priority status
+- Staff panel (`/hudadmin`): peacetime per region (blocks shooting), priority zones with cooldown / hold timers, area of play, and area of play votes with live results
+- Player settings panel (`/hudsettings`): show or hide each section, details bottom left or top right, minimap always or only in vehicles, area notifications, speed unit and 14 accent colours. Saved on the player's PC, no database.
+- Speedometer with gear, fuel, engine health, lights and lock status
+- Works with coldcore, QBCore and ESX jobs, and cold-api or coldcore for Discord names
 
 ## Install
 ```
@@ -21,14 +21,19 @@ ensure cold-hud
 ```
 Start it after your framework (and after coldcore / cold-api if you use them). Its only requirement is ox_lib.
 
-Edit `config.lua` for the server name, logo and default settings.
+Edit `config.lua` for the server name, logo, Discord invite, regions and default settings. Replace `html/logo.png` with your own logo.
+
+Give staff the panel: `add_ace group.admin cold-hud.admin allow`
 
 ## Commands
 
 | Command | What |
 |---|---|
 | `/hud` | Show or hide the HUD |
-| `/hudsettings` | Change colour, MPH/KMH and which parts show (saved per player) |
+| `/hudsettings` | Settings panel |
+| `/hudadmin` | Staff panel: peacetime, priorities, area of play and votes (`cold-hud.admin` ACE, or coldcore staff) |
+| `/vote` | Vote on the area of play |
+| `/togglevotes` | Show or hide live vote results |
 
 Both names can be changed in `config.lua`.
 
@@ -40,6 +45,8 @@ Both names can be changed in `config.lua`.
 | `update_headtags(head, gang)` | Tag chips |
 | `GetAccentColour()` | The player's HUD colour |
 | `IsVisible()` | Whether the HUD is showing |
+
+Server exports: `GetAOP()`, `SetAOP(text)`, `GetPriority(zone)`, `SetPriority(zone, status, minutes)`, `IsPeacetime(region)`.
 
 ## License
 MIT

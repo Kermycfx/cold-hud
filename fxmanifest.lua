@@ -5,7 +5,7 @@ lua54 'yes'
 name 'cold-hud'
 description 'Player and vehicle HUD. Works on its own, with coldcore, cold-api, QBCore or ESX.'
 author 'discord.gg/coldscripts'
-version '1.1.0'
+version '2.0.0'
 
 dependency 'ox_lib'
 
@@ -22,5 +22,6 @@ ui_page 'html/index.html'
 files {
     'html/index.html',
     'html/style.css',
-    'html/app.js'
+    'html/app.js',
+    'html/logo.png'
 }
