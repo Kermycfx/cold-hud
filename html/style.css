@@ -23,7 +23,6 @@ body { font-family: 'Inter', 'Segoe UI', sans-serif; color: var(--text); user-se
     box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
 }
 
-/* Server card */
 #server { position: absolute; top: 18px; right: 18px; width: 270px; padding: 12px; }
 .server-top { display: flex; align-items: center; gap: 10px; }
 #logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 2px solid var(--accent); }
@@ -39,14 +38,12 @@ body { font-family: 'Inter', 'Segoe UI', sans-serif; color: var(--text); user-se
         padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--muted); }
 .chip.accent { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--accent); }
 
-/* Location: sits above the minimap */
 #location { position: absolute; left: 1.6vw; bottom: 25.5vh; display: flex; align-items: center; gap: 10px;
             text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .compass { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
            background: var(--bg); border: 1px solid var(--line); color: var(--accent); font-weight: 800; font-size: 14px; }
 #street { font-weight: 700; font-size: 14px; }
 
-/* Status: right of the minimap */
 #status { position: absolute; left: 17.2vw; bottom: 3.2vh; display: flex; flex-direction: column; gap: 6px; }
 .stat { position: relative; width: 34px; height: 34px; border-radius: 10px; background: var(--bg);
         border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
@@ -61,7 +58,6 @@ body { font-family: 'Inter', 'Segoe UI', sans-serif; color: var(--text); user-se
 .voice.talking { border-color: var(--accent); color: var(--text); }
 .voice.talking svg { fill: var(--accent); }
 
-/* Speedometer */
 #speedo { position: absolute; right: 2.2vw; bottom: 3vh; width: 210px; height: 200px; }
 .gauge { position: absolute; inset: 0; width: 200px; height: 200px; }
 .gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }

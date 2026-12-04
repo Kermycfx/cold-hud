@@ -1,6 +1,3 @@
--- Player count and the Discord profile shown in the server card.
--- Profile data comes from cold-api (which reads it through coldcore's Discord bot).
-
 local function api() return GetResourceState('cold-api') == 'started' and exports['cold-api'] or nil end
 
 local function updateCount() GlobalState.coldPlayers = #GetPlayers() end

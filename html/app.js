@@ -22,7 +22,6 @@ function stat(id, value) {
     el.classList.toggle('low', value <= 20);
 }
 
-// GTA text colour codes (~r~ etc.) off head tags
 const clean = (s) => (s || '').replace(/~[a-zA-Z]~/g, '').trim();
 
 const handlers = {

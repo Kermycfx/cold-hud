@@ -1,18 +1,11 @@
--- cold-hud client. coldcore talks to the HUD through these exports (set
--- coldcore Config.Server.UINameTemp = 'cold-hud'):
---   toggleHUD(state), update_job_data(job, callsign), update_headtags(head, gang), GetAccentColour()
-
 local KVP = 'cold-hud:settings'
 local settings = {}
-local hiddenBy = {}       -- reasons the HUD is hidden: { manual = true, coldcore = true }
+local hiddenBy = {}
 local nuiVisible = nil
 local spawned = false
 
 local function send(action, data) SendNUIMessage({ action = action, data = data }) end
 
--- ---------------------------------------------------------------------------
--- Settings
--- ---------------------------------------------------------------------------
 local function loadSettings()
     settings = {}
     for k, v in pairs(Config.Defaults) do settings[k] = v end
@@ -32,9 +25,6 @@ local function saveSettings()
     pushSettings()
 end
 
--- ---------------------------------------------------------------------------
--- Visibility
--- ---------------------------------------------------------------------------
 local function shouldShow()
     if not spawned or next(hiddenBy) then return false end
     if IsPauseMenuActive() or IsScreenFadedOut() then return false end
@@ -45,9 +35,6 @@ local function setHidden(reason, hidden)
     hiddenBy[reason] = hidden or nil
 end
 
--- ---------------------------------------------------------------------------
--- Exports used by coldcore
--- ---------------------------------------------------------------------------
 exports('toggleHUD', function(state) setHidden('coldcore', state == false) end)
 exports('update_job_data', function(job, callsign) send('job', { job = job, callsign = callsign }) end)
 exports('update_headtags', function(head, gang) send('tags', { head = head, gang = gang }) end)
@@ -56,9 +43,6 @@ exports('IsVisible', function() return nuiVisible == true end)
 
 RegisterNetEvent('coldcore-hud:UpdateTagClient', function(tag) send('tags', { head = tag }) end)
 
--- ---------------------------------------------------------------------------
--- Commands
--- ---------------------------------------------------------------------------
 RegisterCommand(Config.ToggleCommand, function()
     setHidden('manual', not hiddenBy.manual)
 end, false)
@@ -88,9 +72,6 @@ end, false)
 TriggerEvent('chat:addSuggestion', '/' .. Config.ToggleCommand, 'Show or hide the HUD')
 TriggerEvent('chat:addSuggestion', '/' .. Config.SettingsCommand, 'Change HUD colour, units and layout')
 
--- ---------------------------------------------------------------------------
--- Profile (Discord name/avatar from cold-api)
--- ---------------------------------------------------------------------------
 local function refreshProfile()
     local profile = lib.callback.await('cold-hud:profile', false)
     if profile then
@@ -100,9 +81,6 @@ local function refreshProfile()
     end
 end
 
--- ---------------------------------------------------------------------------
--- Update loops
--- ---------------------------------------------------------------------------
 local DIRECTIONS = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
 local function direction(heading)
     return DIRECTIONS[math.floor(((360.0 - heading) + 22.5) % 360 / 45) + 1]
@@ -150,7 +128,6 @@ CreateThread(function()
     end
 end)
 
--- Vehicle data updates faster for a smooth speedometer.
 CreateThread(function()
     local wasInVehicle = false
     while true do
@@ -177,14 +154,13 @@ CreateThread(function()
     end
 end)
 
--- Hide GTA's own HUD pieces that this replaces.
 CreateThread(function()
     while true do
         if nuiVisible then
-            HideHudComponentThisFrame(6)  -- vehicle name
-            HideHudComponentThisFrame(7)  -- area name
-            HideHudComponentThisFrame(8)  -- vehicle class
-            HideHudComponentThisFrame(9)  -- street name
+            HideHudComponentThisFrame(6)
+            HideHudComponentThisFrame(7)
+            HideHudComponentThisFrame(8)
+            HideHudComponentThisFrame(9)
             Wait(0)
         else
             Wait(250)
@@ -192,9 +168,6 @@ CreateThread(function()
     end
 end)
 
--- ---------------------------------------------------------------------------
--- Start
--- ---------------------------------------------------------------------------
 local function start()
     spawned = true
     refreshProfile()
@@ -209,7 +182,6 @@ AddEventHandler('onResourceStart', function(res)
     end
 end)
 
--- Profile can change (Discord roles refresh), so re-read it now and then.
 CreateThread(function()
     while true do
         Wait(300000)
