@@ -1,4 +1,11 @@
 local cfg = Config.Heal or {}
+local function coreResource()
+    local name = GlobalState.coldcoreResource
+    if name and GetResourceState(name) == 'started' then return name end
+    for _, n in ipairs({ 'coldcore', 'cold-core' }) do
+        if GetResourceState(n) == 'started' then return n end
+    end
+end
 if not cfg.Enabled then return end
 
 RegisterNetEvent('cold-hud:heal', function()
@@ -15,7 +22,7 @@ end)
 
 CreateThread(function()
     Wait(2000)
-    if GetResourceState('coldcore') == 'started' then return end
+    if coreResource() then return end
     TriggerEvent('chat:addSuggestion', '/' .. (cfg.HealCommand or 'heal'), 'Heal yourself (or a player)', { { name = 'id', help = 'Player ID (optional)' } })
     TriggerEvent('chat:addSuggestion', '/' .. (cfg.ArmourCommand or 'armour'), 'Refill your armour (or a player\'s)', { { name = 'id', help = 'Player ID (optional)' } })
 end)

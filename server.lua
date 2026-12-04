@@ -1,11 +1,20 @@
+local function coreResource()
+    local name = GlobalState.coldcoreResource
+    if name and GetResourceState(name) == 'started' then return name end
+    for _, n in ipairs({ 'coldcore', 'cold-core' }) do
+        if GetResourceState(n) == 'started' then return n end
+    end
+end
+
 local Config = HudConfig or Config
 local CALLBACK = HudCallback or 'cold-hud:profile'
 local EVENT = HudEvent or 'cold-hud'
 local STATE = HudStateKey or 'coldHud'
 local isAdmin = HudIsAdmin or function(src)
     if IsPlayerAceAllowed(src, Config.AdminAce or 'cold-hud.admin') then return true end
-    if GetResourceState('coldcore') == 'started' then
-        local ok, perms = pcall(function() return exports['coldcore']:discordGetUserPermissions(src) end)
+    local res = coreResource()
+    if res then
+        local ok, perms = pcall(function() return exports[res]:discordGetUserPermissions(src) end)
         if ok and type(perms) == 'table' and (perms.IsOwner or perms.IsManagement or perms.IsStaff) then return true end
     end
     return false
@@ -30,8 +39,9 @@ local function fromColdApi(src, profile)
 end
 
 local function fromColdcore(src, profile)
-    if GetResourceState('coldcore') ~= 'started' then return false end
-    local core = exports['coldcore']
+    local res = coreResource()
+    if not res then return false end
+    local core = exports[res]
     local ok, data = pcall(function() return core:discordData(src) end)
     if ok and type(data) == 'table' then
         profile.discordName = data.name

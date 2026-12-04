@@ -1,4 +1,11 @@
 local cfg = Config.Heal or {}
+local function coreResource()
+    local name = GlobalState.coldcoreResource
+    if name and GetResourceState(name) == 'started' then return name end
+    for _, n in ipairs({ 'coldcore', 'cold-core' }) do
+        if GetResourceState(n) == 'started' then return n end
+    end
+end
 if not cfg.Enabled then return end
 
 local lastUsed = {}
@@ -35,7 +42,7 @@ end
 
 CreateThread(function()
     Wait(1000)
-    if GetResourceState('coldcore') == 'started' then return end
+    if coreResource() then return end
     register(cfg.HealCommand or 'heal', 'heal')
     register(cfg.ArmourCommand or 'armour', 'armour')
 end)
