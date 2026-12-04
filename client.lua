@@ -5,7 +5,7 @@ local KVP = HudKvp or 'cold-hud:settings'
 local CALLBACK = HudCallback or 'cold-hud:profile'
 local EVENT = HudEvent or 'cold-hud'
 local STATE = HudStateKey or 'coldHud'
-local isActive = HudActive or function() return true end
+local isActive = HudActive or function() return not GlobalState.coldcoreHudOn end
 local exportFn = HudExport or function(name, fn) exports(name, fn) end
 
 local settings = {}

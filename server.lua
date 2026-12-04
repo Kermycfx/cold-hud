@@ -19,7 +19,7 @@ local isAdmin = HudIsAdmin or function(src)
     end
     return false
 end
-local serverActive = HudServerActive or function() return true end
+local serverActive = HudServerActive or function() return not GlobalState.coldcoreHudOn end
 
 local function updateCount() GlobalState.coldPlayers = #GetPlayers() end
 AddEventHandler('playerJoining', updateCount)

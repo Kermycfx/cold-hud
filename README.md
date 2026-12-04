@@ -1,8 +1,8 @@
 # cold-hud
 
-A clean player and vehicle HUD that works on any server: standalone, **coldcore**, **QBCore** or **ESX**. It shows the player's Discord profile when **cold-api** or **coldcore** is running.
+A player and vehicle HUD that works on any server: standalone, **coldcore**, **QBCore** or **ESX**. It shows the player's Discord profile when **cold-api** or **coldcore** is running.
 
-> Using coldcore? It already has this HUD built in (`modules/hud`). You don't need this resource. If you run both, coldcore's copy switches itself off.
+> Using coldcore? It already has this HUD built in (`modules/hud`). You don't need this resource. If you run both, cold-hud switches itself off and coldcore's HUD is used. Set `Enabled = false` in coldcore's `modules/hud/config.lua` to use cold-hud instead.
 
 - Server bar above the minimap: logo, your ID, Discord invite and time
 - Status bar under the minimap: microphone (lights up when talking), health and armour
