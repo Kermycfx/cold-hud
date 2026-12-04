@@ -6,84 +6,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <style>html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: transparent; }</style>
 </head>
 <body>
-<div id="hud" class="hidden">
-
-    <section id="server" class="card">
-        <div class="server-top">
-            <img id="logo" alt="">
-            <div class="server-text">
-                <div id="serverName">Cold RP</div>
-                <div class="sub"><span id="time">00:00</span> · <span id="players">0</span> online</div>
-            </div>
-            <div class="pid">ID <b id="playerId">0</b></div>
-        </div>
-        <div class="profile">
-            <img id="avatar" alt="">
-            <div class="profile-text">
-                <div id="discordName"></div>
-                <div class="chips">
-                    <span id="staff" class="chip accent hidden"></span>
-                    <span id="job" class="chip hidden"></span>
-                    <span id="headtag" class="chip hidden"></span>
-                    <span id="gangtag" class="chip hidden"></span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="location">
-        <div class="compass" id="heading">N</div>
-        <div>
-            <div id="street"></div>
-            <div class="sub" id="zone"></div>
-        </div>
-    </section>
-
-    <section id="status">
-        <div class="stat" id="stat-health" style="--c:#ff4d6d">
-            <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.7 5c2 0 3.5 1.1 5.3 3 1.8-1.9 3.3-3 5.3-3 3.4 0 5.5 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>
-            <i></i>
-        </div>
-        <div class="stat" id="stat-armour" style="--c:#4dabff">
-            <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/></svg>
-            <i></i>
-        </div>
-        <div class="stat" id="stat-stamina" style="--c:#ffd166">
-            <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-            <i></i>
-        </div>
-        <div class="stat hidden" id="stat-oxygen" style="--c:#7ae7ff">
-            <svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="17" cy="17" r="2"/></svg>
-            <i></i>
-        </div>
-        <div class="voice" id="voice">
-            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-2.1A7 7 0 0019 12h-2z"/></svg>
-            <span id="voiceMode">Normal</span>
-        </div>
-    </section>
-
-    <section id="speedo" class="hidden">
-        <svg class="gauge" viewBox="0 0 200 200">
-            <path class="track" d="M 30 150 A 80 80 0 1 1 170 150"/>
-            <path class="rpm" id="rpmArc" d="M 30 150 A 80 80 0 1 1 170 150"/>
-        </svg>
-        <div class="speed">
-            <div id="speed">0</div>
-            <div class="unit" id="unit">MPH</div>
-        </div>
-        <div class="gear" id="gear">N</div>
-        <div class="vbars">
-            <div class="vbar" title="Fuel"><span>FUEL</span><div><i id="fuel"></i></div></div>
-            <div class="vbar" title="Engine"><span>ENG</span><div><i id="engine"></i></div></div>
-        </div>
-        <div class="icons">
-            <span id="lights" class="ico">LIGHTS</span>
-            <span id="locked" class="ico">LOCKED</span>
-        </div>
-    </section>
-</div>
+<div id="cold-hud"></div>
 <script src="app.js"></script>
 </body>
 </html>

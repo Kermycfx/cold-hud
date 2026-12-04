@@ -3,15 +3,11 @@ game 'gta5'
 lua54 'yes'
 
 name 'cold-hud'
-description 'Player and vehicle HUD for coldcore, with Discord profile from cold-api.'
+description 'Player and vehicle HUD. Works on its own, with coldcore, cold-api, QBCore or ESX.'
 author 'discord.gg/coldscripts'
-version '1.0.0'
+version '1.1.0'
 
-dependencies {
-    'ox_lib',
-    'coldcore',
-    'cold-api'
-}
+dependency 'ox_lib'
 
 shared_scripts {
     '@ox_lib/init.lua',
