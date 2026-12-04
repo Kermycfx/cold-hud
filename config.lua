@@ -40,3 +40,14 @@ Config.ToggleVotesCommand = 'togglevotes'
 
 -- Labels for pma-voice proximity modes (by index).
 Config.VoiceModes = { 'Whisper', 'Normal', 'Shout' }
+
+-- /heal and /armour. Turns itself off if coldcore is running (coldcore has its own).
+Config.Heal = {
+    Enabled = true,
+    Cooldown = 300,                       -- seconds before the same player can use it again (0 = none)
+    Ace = '',                             -- ACE needed to use it ('' = everyone, on themselves)
+    OthersAce = 'cold-hud.heal.others',   -- ACE needed to use it on another player: /heal <id>
+    BypassAce = 'cold-hud.heal.bypass',   -- ACE that skips the cooldown
+    HealCommand = 'heal',
+    ArmourCommand = 'armour',
+}

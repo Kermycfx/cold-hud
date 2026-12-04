@@ -34,8 +34,10 @@ Give staff the panel: `add_ace group.admin cold-hud.admin allow`
 | `/hudadmin` | Staff panel: peacetime, priorities, area of play and votes (`cold-hud.admin` ACE, or coldcore staff) |
 | `/vote` | Vote on the area of play |
 | `/togglevotes` | Show or hide live vote results |
+| `/heal [id]` | Heal yourself (5 minute cooldown). Healing others needs `cold-hud.heal.others` |
+| `/armour [id]` | Refill your armour (5 minute cooldown). Others need `cold-hud.heal.others` |
 
-Both names can be changed in `config.lua`.
+Command names, the cooldown and who can use `/heal` and `/armour` are in `config.lua` (`Config.Heal`). `/heal` and `/armour` turn off when coldcore is running, because coldcore has its own.
 
 ## Exports (client)
 | Export | What it does |

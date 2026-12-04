@@ -14,8 +14,8 @@ shared_scripts {
     'config.lua'
 }
 
-client_script 'client.lua'
-server_script 'server.lua'
+client_scripts { 'client.lua', 'heal_client.lua' }
+server_scripts { 'server.lua', 'heal_server.lua' }
 
 ui_page 'html/index.html'
 
