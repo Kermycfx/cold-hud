@@ -41,12 +41,13 @@ Both names can be changed in `config.lua`.
 | `GetAccentColour()` | The player's HUD colour |
 | `IsVisible()` | Whether the HUD is showing |
 
-## Inspiration
-
-Inspired by [Nex HUD](https://nexeum-studios.tebex.io/package/6591574) by Nexeum Studios. cold-hud is written from scratch and contains no code from it.
-
 ## License
 MIT
+
+## Credits
+
+- Inspired by [Nex HUD](https://nexeum-studios.tebex.io/package/6591574) by Nexeum Studios. cold-hud is written from scratch and contains no code from it.
+- Built with [ox_lib](https://github.com/overextended/ox_lib) by Overextended.
 
 ## Support
 
