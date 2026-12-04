@@ -174,10 +174,11 @@ end
 local function start()
     if spawned then return end
     spawned = true
-    refreshProfile()
+    send('anchor', minimapAnchor())
+    send('profile', { id = GetPlayerServerId(PlayerId()), name = GetPlayerName(PlayerId()), serverName = Config.ServerName, logo = Config.Logo, discord = Config.Discord })
+    CreateThread(refreshProfile)
     refreshFrameworkJob()
     if lastJob then send('job', lastJob) end
-    send('anchor', minimapAnchor())
 end
 
 local DIRECTIONS = { 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW' }
@@ -194,6 +195,10 @@ local function regionAt(coords)
 end
 
 local function postal()
+    if HudPostal then
+        local code = HudPostal()
+        if code then return code end
+    end
     for _, res in ipairs({ 'nearest-postal', 'npostal', 'postals' }) do
         if GetResourceState(res) == 'started' then
             local ok, code = pcall(function() return exports[res]:getPostal() end)
@@ -208,11 +213,11 @@ local function minutesText(ends, now)
 end
 
 local function priorityText(p, now)
-    if not p or p.status == 'available' then return 'N/A' end
+    if not p or p.status == 'available' then return 'Available' end
     if p.status == 'active' then return 'In Progress' end
     if p.status == 'cooldown' then return 'On Cooldown: ' .. (p.ends and minutesText(p.ends, now) or '') end
     if p.status == 'hold' then return 'On Hold' .. (p.ends and (': ' .. minutesText(p.ends, now)) or '') end
-    return 'N/A'
+    return 'Available'
 end
 
 local function worldData()
